@@ -543,7 +543,9 @@ const DEFAULTS: HarnessConfig = {
   harnessHome: null,
   recentHives: [],
   registeredRepos: [],
-  autoMode: true,
+  // Ask first by default: agents pause for tool approval until the person turns
+  // autonomous mode on (onboarding or Settings). A saved value is kept as is.
+  autoMode: false,
   orchestratorMaySpawn: true,
   defaultCommand: 'claude',
   godProvider: 'claude',
