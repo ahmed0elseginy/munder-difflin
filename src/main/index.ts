@@ -4865,7 +4865,13 @@ ipcMain.handle('pty:write', async (_evt, id: string, data: string, wake = true) 
   if (/[\r\n]/.test(data)) loginWatcher.pastLogin(id);
   const agentId = ptyToAgent.get(id) ?? Object.values(hive.registry().agents).find((a) => a.id === id)?.id
     ?? (roster.read()?.agents as Array<{ id: string; ptyId?: string }> | undefined)?.find((a) => a.ptyId === id)?.id;
-  if (agentId && data && wake) { await agentDemand.wake(agentId); agentDemand.touch(agentId); }
+  if (agentId && data && wake) {
+    // A key typed into the terminal of an agent that is stopped, on hold or not
+    // started yet must not reject the renderer's invoke (nothing there catches
+    // it): report it the way hive:wake does.
+    try { await agentDemand.wake(agentId); } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+    agentDemand.touch(agentId);
+  }
   return ptyManager.write(id, data);
 });
 ipcMain.handle('pty:resize', (_evt, id: string, cols: number, rows: number) => {
